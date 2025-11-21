@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dynamic Quiz App (jQuery) — MVP</title>
+
+    <style>*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #000000, #1a0000, #330000);
+  display: flex;
+  justify-content: center;
+  padding: 30px;
+  color: #eee;
+}
+
+.container {
+  width: 100%;
+  max-width: 600px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 5px;
+  color: #ff3333;
+}
+
+.subtitle {
+  text-align: center;
+  color: #ccaaaa;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+.card {
+  background: rgba(20, 0, 0, 0.9);
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(255, 0, 0, 0.2);
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 0, 0, 0.2);
+}
+
+.centered {
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}
+
+.question h3 {
+  margin-bottom: 15px;
+  font-size: 1.15rem;
+  color: #ff6666;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.answers label {
+  padding: 8px 10px;
+  border: 1px solid #550000;
+  border-radius: 6px;
+  background: rgba(30, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  color: #f0dcdc;
+}
+
+.answers input[type="radio"] {
+  transform: scale(1.2);
+}
+
+.answers label:hover {
+  background: rgba(70, 0, 0, 0.9);
+}
+
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 4px;
+  transition: 0.2s ease-in-out;
+  font-size: 0.95rem;
+  color: rgba(18, 19, 20, 0.801);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #cc0000;
+}
+
+.primary:hover {
+  background: #990000;
+}
+
+.success {
+  background: #116611;
+}
+
+.success:hover {
+  background: #0d4d0d;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+
+.progress {
+  margin-bottom: 15px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #ff4444;
+}
+
+
+.score-text {
+  font-size: 1.4rem;
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: black;
+}
+
+.score-message {
+  font-size: 1.05rem;
+  margin-bottom: 25px;
+  color: #ff3333;
+}
+
+footer .tiny {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #aa8888;
+  margin-top: 15px;
+}
+</style>
+  <!-- App JS (deferred) -->
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Dynamic Quiz App</h1>
+      <p class="subtitle">One question at a time • Multiple choice • Score tally</p>
+    </header>
+
+    <!-- Start screen -->
+    <section id="start-screen" class="card centered">
+      <h2>Ready to start?</h2>
+      <p>Click <strong>Start</strong> to begin the quiz. Questions will appear one-by-one.</p>
+      <button id="start-btn" class="btn primary">Start Quiz</button>
+    </section>
+
+    <!-- Quiz container (hidden until Start) -->
+    <section id="quiz-container" class="card hidden">
+      <!-- Progress -->
+      <div id="progress" class="progress">
+        <span id="q-index">0</span>/<span id="q-total">0</span>
+      </div>
+
+      <!-- Question template: we will render each question block here -->
+      <div id="questions-wrapper">
+        <!-- Variables and Data Types Questions -->
+        <div class="question" data-index="0" style="display:none;">
+          <h3 class="question-text">1. Which keyword is used to declare a variable that cannot be reassigned?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q0" value="A"> A) var</label>
+            <label><input type="radio" name="q0" value="B"> B) let</label>
+            <label><input type="radio" name="q0" value="C"> C) const</label>
+            <label><input type="radio" name="q0" value="D"> D) static</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="1" style="display:none;">
+          <h3 class="question-text">2. What data type is the value "Hello World" in JavaScript?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q1" value="A"> A) String</label>
+            <label><input type="radio" name="q1" value="B"> B) Number</label>
+            <label><input type="radio" name="q1" value="C"> C) Boolean</label>
+            <label><input type="radio" name="q1" value="D"> D) Object</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="2" style="display:none;">
+          <h3 class="question-text">3. Which operator checks for both value and type equality?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q2" value="A"> A) ==</label>
+            <label><input type="radio" name="q2" value="B"> B) ===</label>
+            <label><input type="radio" name="q2" value="C"> C) =</label>
+            <label><input type="radio" name="q2" value="D"> D) !=</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="3" style="display:none;">
+          <h3 class="question-text">4. What does typeof null return in JavaScript?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q3" value="A"> A) "null"</label>
+            <label><input type="radio" name="q3" value="B"> B) "undefined"</label>
+            <label><input type="radio" name="q3" value="C"> C) "object"</label>
+            <label><input type="radio" name="q3" value="D"> D) "number"</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="4" style="display:none;">
+          <h3 class="question-text">5. Which keyword creates a block-scoped variable?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q4" value="A"> A) var</label>
+            <label><input type="radio" name="q4" value="B"> B) let</label>
+            <label><input type="radio" name="q4" value="C"> C) function</label>
+            <label><input type="radio" name="q4" value="D"> D) global</label>
+          </form>
+        </div>
+
+        <!-- Functions Questions -->
+        <div class="question" data-index="5" style="display:none;">
+          <h3 class="question-text">6. How do you define a function in JavaScript?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q5" value="A"> A) function myFunc() {}</label>
+            <label><input type="radio" name="q5" value="B"> B) def myFunc():</label>
+            <label><input type="radio" name="q5" value="C"> C) func myFunc() {}</label>
+            <label><input type="radio" name="q5" value="D"> D) function: myFunc() {}</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="6" style="display:none;">
+          <h3 class="question-text">7. What keyword is used to return a value from a function?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q6" value="A"> A) return</label>
+            <label><input type="radio" name="q6" value="B"> B) give</label>
+            <label><input type="radio" name="q6" value="C"> C) output</label>
+            <label><input type="radio" name="q6" value="D"> D) send</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="7" style="display:none;">
+          <h3 class="question-text">8. Which is the correct arrow function syntax?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q7" value="A"> A) const add = (a, b) => { return a + b; }</label>
+            <label><input type="radio" name="q7" value="B"> B) const add = (a, b) -> { return a + b; }</label>
+            <label><input type="radio" name="q7" value="C"> C) const add = (a, b) { return a + b; }</label>
+            <label><input type="radio" name="q7" value="D"> D) const add -> (a, b) => { return a + b; }</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="8" style="display:none;">
+          <h3 class="question-text">9. What are function parameters?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q8" value="A"> A) Values passed to the function</label>
+            <label><input type="radio" name="q8" value="B"> B) Return values</label>
+            <label><input type="radio" name="q8" value="C"> C) Variable names</label>
+            <label><input type="radio" name="q8" value="D"> D) Function names</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="9" style="display:none;">
+          <h3 class="question-text">10. What is a callback function?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q9" value="A"> A) A function passed as an argument to another function</label>
+            <label><input type="radio" name="q9" value="B"> B) A function that calls itself</label>
+            <label><input type="radio" name="q9" value="C"> C) A function with no parameters</label>
+            <label><input type="radio" name="q9" value="D"> D) A function that returns nothing</label>
+          </form>
+        </div>
+
+        <!-- DOM Questions -->
+        <div class="question" data-index="10" style="display:none;">
+          <h3 class="question-text">11. What does DOM stand for?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q10" value="A"> A) Document Object Model</label>
+            <label><input type="radio" name="q10" value="B"> B) Data Object Model</label>
+            <label><input type="radio" name="q10" value="C"> C) Dynamic Object Method</label>
+            <label><input type="radio" name="q10" value="D"> D) Display Object Manager</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="11" style="display:none;">
+          <h3 class="question-text">12. How do you select an element by ID in vanilla JavaScript?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q11" value="A"> A) document.getElementById("myId")</label>
+            <label><input type="radio" name="q11" value="B"> B) document.getElement("myId")</label>
+            <label><input type="radio" name="q11" value="C"> C) document.selectId("myId")</label>
+            <label><input type="radio" name="q11" value="D"> D) document.findById("myId")</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="12" style="display:none;">
+          <h3 class="question-text">13. Which method adds a CSS class to an element?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q12" value="A"> A) element.classList.add("class")</label>
+            <label><input type="radio" name="q12" value="B"> B) element.addClass("class")</label>
+            <label><input type="radio" name="q12" value="C"> C) element.class.add("class")</label>
+            <label><input type="radio" name="q12" value="D"> D) element.setClass("class")</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="13" style="display:none;">
+          <h3 class="question-text">14. How do you create a new HTML element in JavaScript?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q13" value="A"> A) document.createElement("div")</label>
+            <label><input type="radio" name="q13" value="B"> B) document.newElement("div")</label>
+            <label><input type="radio" name="q13" value="C"> C) document.makeElement("div")</label>
+            <label><input type="radio" name="q13" value="D"> D) document.addElement("div")</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="14" style="display:none;">
+          <h3 class="question-text">15. What event occurs when a user clicks on an element?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q14" value="A"> A) click</label>
+            <label><input type="radio" name="q14" value="B"> B) tap</label>
+            <label><input type="radio" name="q14" value="C"> C) select</label>
+            <label><input type="radio" name="q14" value="D"> D) press</label>
+          </form>
+        </div>
+
+        <!-- jQuery Questions -->
+        <div class="question" data-index="15" style="display:none;">
+          <h3 class="question-text">16. What symbol is used in jQuery to select elements?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q15" value="A"> A) $</label>
+            <label><input type="radio" name="q15" value="B"> B) #</label>
+            <label><input type="radio" name="q15" value="C"> C) @</label>
+            <label><input type="radio" name="q15" value="D"> D) %</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="16" style="display:none;">
+          <h3 class="question-text">17. How do you hide an element using jQuery?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q16" value="A"> A) $("#element").hide()</label>
+            <label><input type="radio" name="q16" value="B"> B) $("#element").invisible()</label>
+            <label><input type="radio" name="q16" value="C"> C) $("#element").remove()</label>
+            <label><input type="radio" name="q16" value="D"> D) $("#element").display(false)</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="17" style="display:none;">
+          <h3 class="question-text">18. What jQuery method is used to attach a click event?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q17" value="A"> A) .click()</label>
+            <label><input type="radio" name="q17" value="B"> B) .onClick()</label>
+            <label><input type="radio" name="q17" value="C"> C) .addClick()</label>
+            <label><input type="radio" name="q17" value="D"> D) .clickEvent()</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="18" style="display:none;">
+          <h3 class="question-text">19. How do you select all elements with class "box" in jQuery?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q18" value="A"> A) $(".box")</label>
+            <label><input type="radio" name="q18" value="B"> B) $("#box")</label>
+            <label><input type="radio" name="q18" value="C"> C) $("box")</label>
+            <label><input type="radio" name="q18" value="D"> D) $("class.box")</label>
+          </form>
+        </div>
+
+        <div class="question" data-index="19" style="display:none;">
+          <h3 class="question-text">20. What does $(document).ready() do in jQuery?</h3>
+          <form class="answers">
+            <label><input type="radio" name="q19" value="A"> A) Waits for the DOM to be fully loaded</label>
+            <label><input type="radio" name="q19" value="B"> B) Loads external scripts</label>
+            <label><input type="radio" name="q19" value="C"> C) Creates a new document</label>
+            <label><input type="radio" name="q19" value="D"> D) Refreshes the page</label>
+          </form>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button id="prev-btn" class="btn" disabled>Previous</button>
+        <button id="next-btn" class="btn" disabled>Next</button>
+        <button id="submit-btn" class="btn success hidden">Submit</button>
+      </div>
+    </section>
+
+    <!-- Result screen (hidden until finish) -->
+    <section id="result-screen" class="card centered hidden">
+      <h2>Quiz Result</h2>
+      <p id="score-text" class="score-text">You got X/Y correct</p>
+      <p id="score-message" class="score-message"></p>
+      <button id="retry-btn" class="btn">Try Again</button>
+      <button id="restart-btn" class="btn primary">Restart Quiz</button>
+    </section>
+
+    <footer>
+      <p class="tiny">Dynamic Quiz App • Interactive JS</p>
+    </footer>
+
+    <script>$(document).ready(function () {
+  let currentIndex = 0;
+  const questions = $(".question");
+  const totalQuestions = questions.length;
+
+  $("#q-total").text(totalQuestions);
+
+  const correctAnswers = [
+    "C", "A", "B", "C", "B",
+    "A", "A", "A", "A", "A",
+    "A", "A", "A", "A", "A",
+    "A", "A", "A", "A", "A"
+  ];
+
+  questions.hide();
+
+  $("#start-btn").click(function () {
+    $("#start-screen").addClass("hidden");
+    $("#quiz-container").removeClass("hidden");
+    showQuestion(0);
+    updateProgress();
+  });
+
+  $("#next-btn").click(function () {
+    if (currentIndex < totalQuestions - 1) {
+      currentIndex++;
+      showQuestion(currentIndex);
+      updateProgress();
+    }
+
+    if (currentIndex === totalQuestions - 1) {
+      $("#next-btn").addClass("hidden");
+      $("#submit-btn").removeClass("hidden");
+    }
+
+    $("#prev-btn").prop("disabled", false);
+    $("#next-btn").prop("disabled", true);
+  });
+
+  $("#prev-btn").click(function () {
+    if (currentIndex > 0) {
+      currentIndex--;
+      showQuestion(currentIndex);
+      updateProgress();
+    }
+
+    $("#next-btn").removeClass("hidden");
+    $("#submit-btn").addClass("hidden");
+
+    if (currentIndex === 0) {
+      $("#prev-btn").prop("disabled", true);
+    }
+
+    $("#next-btn").prop("disabled", true);
+  });
+
+  $(".answers input").change(function () {
+    $("#next-btn").prop("disabled", false);
+    $("#submit-btn").prop("disabled", false);
+  });
+
+  $("#submit-btn").click(function () {
+    let score = 0;
+
+    for (let i = 0; i < totalQuestions; i++) {
+      const selected = $(`input[name="q${i}"]:checked`).val();
+      if (selected === correctAnswers[i]) {
+        score++;
+      }
+    }
+
+    $("#quiz-container").addClass("hidden");
+    $("#result-screen").removeClass("hidden");
+
+    $("#score-text").text(`You got ${score}/${totalQuestions} correct`);
+
+    let message = "";
+    if (score === totalQuestions) message = "Perfect score! Excellent job!";
+    else if (score >= totalQuestions * 0.75) message = "Great work! Keep it up!";
+    else if (score >= totalQuestions * 0.5) message = "Not bad! You can improve!";
+    else message = "Keep practicing, you'll get better!";
+
+    $("#score-message").text(message);
+  });
+
+  $("#retry-btn").click(function () {
+    $("#result-screen").addClass("hidden");
+    $("#quiz-container").removeClass("hidden");
+    currentIndex = 0;
+    showQuestion(0);
+    updateProgress();
+
+    $("#prev-btn").prop("disabled", true);
+    $("#next-btn").prop("disabled", true);
+    $("#submit-btn").addClass("hidden");
+  });
+
+  $("#restart-btn").click(function () {
+    $("input[type='radio']").prop("checked", false);
+
+    $("#result-screen").addClass("hidden");
+    $("#start-screen").removeClass("hidden");
+
+    $("#next-btn").prop("disabled", true);
+    $("#prev-btn").prop("disabled", true);
+
+    currentIndex = 0;
+  });
+
+  function showQuestion(index) {
+    questions.hide();
+    $(questions[index]).show();
+    $("#next-btn").prop("disabled", true);
+
+    const hasAnswer = $(`input[name="q${index}"]:checked`).length > 0;
+    if (hasAnswer) $("#next-btn").prop("disabled", false);
+  }
+
+  function updateProgress() {
+    $("#q-index").text(currentIndex + 1);
+  }
+});
+</script>
+  </main>
+</body>
+</html>
